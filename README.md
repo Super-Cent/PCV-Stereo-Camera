@@ -71,7 +71,7 @@ python evaluate.py --gt tinggi_orang=170 jarak_orang=250 jarak_objek=215 \
     objek_sisi_panjang=24 objek_sisi_pendek=7 objek_kedalaman=7
 ```
 
-## Cara kerja singkat (untuk laporan)
+## Cara kerja singkat
 
 1. **Kalibrasi tunggal** (`calibrateCamera`): matriks intrinsik `K` & distorsi `D` tiap kamera.
 2. **Kalibrasi stereo** (`stereoCalibrate`, `CALIB_FIX_INTRINSIC`): rotasi `R` & translasi `T` kanan terhadap kiri; baseline `B = ‖T‖`.
@@ -85,25 +85,3 @@ python evaluate.py --gt tinggi_orang=170 jarak_orang=250 jarak_objek=215 \
    - Hasil akhir = **median** seluruh frame setelah membuang outlier (MAD).
 
 > Petakan sendiri `sisi_panjang / sisi_pendek / kedalaman` ke panjang/lebar/tinggi fisik objek Anda sesuai orientasi saat dipegang (mis. botol berdiri: sisi panjang = tinggi).
-
-## Perkiraan galat (bahas di laporan)
-
-Kesalahan jarak akibat kesalahan disparity `Δd`: **`ΔZ ≈ Z²·Δd / (f·B)`**. Contoh `f=700 px, B=6 cm, Δd=0,5 px`: pada Z=250 cm → ΔZ ≈ 7,4 cm (≈3%); pada Z=150 cm → ≈2,7 cm. Maka makin dekat & makin besar baseline → makin akurat. Sumber galat lain: kalibrasi (sedikit/ kurang variasi pose, papan tidak rata), disparity berlubang di area polos, tepi mask (oklusi), tangan ikut terukur sebagai objek, orang tidak berdiri tegak/kaki tidak terlihat, sepatu terpotong oleh `--lantai-tol`, serta pengukuran manual yang tidak presisi.
-
-## Kerangka laporan
-1. Tujuan & dasar teori (model pinhole, epipolar, disparity–kedalaman)
-2. Setup (kamera, resolusi, chessboard, objek, jarak rekam)
-3. Hasil kalibrasi (K, D, R, T, baseline, RMS) + preview rektifikasi
-4. Bukti rektifikasi (gambar sebelum/sesudah + statistik)
-5. Disparity & jarak (peta disparity, jarak orang/objek)
-6. Hasil pengukuran (screenshot + tabel)
-7. Evaluasi (tabel manual vs program, % error) & analisis galat
-8. Kesimpulan & saran
-
-## Troubleshooting
-- **Chessboard tidak terdeteksi**: cek `--cols/--rows` = jumlah *sudut dalam*, bukan jumlah kotak; kurangi silau.
-- **`T[0]` positif / hasil kedalaman terbalik**: kiri-kanan tertukar → `--swap` (di `capture.py`, `calibrate` data ulang, dan `measure.py`).
-- **Ukuran gambar berbeda dengan kalibrasi**: rekam ulang dengan resolusi yang sama.
-- **Disparity banyak lubang**: tambah cahaya/tekstur, kecilkan `--block` (mis. 3) atau besarkan `--num-disp`.
-- **Mask orang ikut lantai/dinding**: perkecil `--tol-orang`; **mask objek ikut tangan**: perkecil `--tol-objek` dan/atau pakai `--grabcut`.
-- **Lambat**: `--scale 0.5` dan/atau `--skip 2`.
