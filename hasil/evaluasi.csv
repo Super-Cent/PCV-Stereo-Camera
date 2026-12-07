@@ -1,0 +1,4 @@
+besaran,manual_cm,program_cm,selisih_cm,error_persen,std_cm
+objek_sisi_panjang,23.5,4.81,-18.69,79.53,3.49
+objek_sisi_pendek,16.5,2.97,-13.53,82.00,2.08
+jarak_objek,300.0,135.99,-164.01,54.67,46.02

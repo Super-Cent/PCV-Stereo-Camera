@@ -69,21 +69,20 @@ def mode_kalibrasi(args):
             cv2.drawChessboardCorners(vis_r, ukuran, cR, okR)
         vis = np.hstack([vis_l, vis_r])
         warna = (0, 200, 0) if tampil_ok else (0, 0, 255)
-        cv2.putText(vis, f"Tersimpan: {n}  Terdeteksi kedua kamera: {tampil_ok}",
+        status = ("SIAP - SPASI untuk simpan" if tampil_ok else
+                  "TUNGGU - chessboard harus terdeteksi di kedua kamera")
+        cv2.putText(vis, f"Tersimpan: {n}  |  {status}",
                     (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, warna, 2)
         s = min(1.0, 1500 / vis.shape[1])
         cv2.imshow("Kalibrasi (SPASI simpan, Q keluar)", cv2.resize(vis, None, fx=s, fy=s))
         k = cv2.waitKey(1) & 0xFF
         if k == ord("q"):
             break
-        if k == ord(" "):
-            if tampil_ok:
-                cv2.imwrite(os.path.join(args.out, f"left_{n:02d}.png"), L)
-                cv2.imwrite(os.path.join(args.out, f"right_{n:02d}.png"), R)
-                n += 1
-                print(f"Tersimpan pasangan ke-{n}")
-            else:
-                print("Chessboard belum terdeteksi di kedua kamera.")
+        if k == ord(" ") and tampil_ok:
+            cv2.imwrite(os.path.join(args.out, f"left_{n:02d}.png"), L)
+            cv2.imwrite(os.path.join(args.out, f"right_{n:02d}.png"), R)
+            n += 1
+            print(f"Tersimpan pasangan ke-{n}")
     cap.release()
     cv2.destroyAllWindows()
 

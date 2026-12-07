@@ -14,6 +14,7 @@ Pada frame pertama Anda diminta menggambar kotak (ROI):
 """
 import argparse
 import csv
+import json
 import os
 import cv2
 import numpy as np
@@ -23,13 +24,16 @@ from common import muat_kalibrasi, baca_pasangan, rektifikasi, garis_epipolar
 # --------------------------------------------------------------------------
 # Disparity & 3D
 # --------------------------------------------------------------------------
-def buat_matcher(num_disp, block, scale):
+def buat_matcher(num_disp, block, scale, uniq=10, speckle_win=100, speckle_range=2,
+                 disp12=1, prefilter=63):
     nd = max(16, int(np.ceil(num_disp * scale / 16.0)) * 16)
+    block = max(1, block | 1)
     return cv2.StereoSGBM_create(
         minDisparity=0, numDisparities=nd, blockSize=block,
         P1=8 * block * block, P2=32 * block * block,
-        disp12MaxDiff=1, uniquenessRatio=10, speckleWindowSize=100,
-        speckleRange=2, preFilterCap=63, mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
+        disp12MaxDiff=disp12, uniquenessRatio=uniq, speckleWindowSize=speckle_win,
+        speckleRange=speckle_range, preFilterCap=prefilter,
+        mode=cv2.STEREO_SGBM_MODE_SGBM_3WAY)
 
 
 def hitung_disparity(matcher, gl, gr, scale):
@@ -270,6 +274,14 @@ def main():
     ap.add_argument("--num-disp", type=int, default=128, help="rentang disparity (kelipatan 16)")
     ap.add_argument("--block", type=int, default=5, help="ukuran blok SGBM (ganjil)")
     ap.add_argument("--scale", type=float, default=1.0, help="skala perhitungan disparity (<1 = lebih cepat)")
+    ap.add_argument("--uniq", type=int, default=10, help="uniquenessRatio SGBM")
+    ap.add_argument("--speckle-win", type=int, default=100)
+    ap.add_argument("--speckle-range", type=int, default=2)
+    ap.add_argument("--disp12", type=int, default=1)
+    ap.add_argument("--prefilter", type=int, default=63)
+    ap.add_argument("--pengaturan", help="file JSON dari tune.py (parameter + ROI)")
+    ap.add_argument("--roi-tetap", action="store_true",
+                    help="kotak ROI tetap (tidak mengikuti mask tiap frame)")
     ap.add_argument("--zmin", type=float, default=40, help="jarak valid minimum (cm)")
     ap.add_argument("--zmax", type=float, default=600, help="jarak valid maksimum (cm)")
     ap.add_argument("--tol-orang", type=float, default=45, help="toleransi kedalaman orang (cm)")
@@ -286,11 +298,23 @@ def main():
 
     C = muat_kalibrasi(a.kalibrasi)
     P, Q = C["P1"], C["Q"]
-    matcher = buat_matcher(a.num_disp, a.block, a.scale)
-    rng = np.random.default_rng(0)
-
     roi_o = parse_roi(a.roi_orang) if a.roi_orang else None
     roi_b = parse_roi(a.roi_objek) if a.roi_objek else None
+    if a.pengaturan:
+        with open(a.pengaturan, encoding="utf-8") as f:
+            cfg = json.load(f)
+        for k, v in cfg.items():
+            if k not in ("roi_orang", "roi_objek") and hasattr(a, k):
+                setattr(a, k, v)
+        if roi_o is None and cfg.get("roi_orang"):
+            roi_o = tuple(cfg["roi_orang"])
+        if roi_b is None and cfg.get("roi_objek"):
+            roi_b = tuple(cfg["roi_objek"])
+        print("Pengaturan dimuat dari", a.pengaturan)
+
+    matcher = buat_matcher(a.num_disp, a.block, a.scale, a.uniq, a.speckle_win,
+                           a.speckle_range, a.disp12, a.prefilter)
+    rng = np.random.default_rng(0)
     baris, writer = [], None
     contoh_disimpan, paused = False, False
 
@@ -328,10 +352,12 @@ def main():
             m_obj = perhalus_grabcut(Lr, m_obj, roi_b)
         if m_obj is not None:
             valid_p &= ~(cv2.dilate(m_obj.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0)
-            roi_b = roi_dari_mask(m_obj, 0.25, W, H)
+            if not a.roi_tetap:
+                roi_b = roi_dari_mask(m_obj, 0.25, W, H)
         m_org = segmentasi(Z, valid_p, roi_o, a.tol_orang, 2000, 15)
         if m_org is not None:
-            roi_o = roi_dari_mask(m_org, 0.10, W, H)
+            if not a.roi_tetap:
+                roi_o = roi_dari_mask(m_org, 0.10, W, H)
 
         ho = ukur_orang(m_org, valid, Z, P, lantai) if m_org is not None else None
         hb = ukur_objek(m_obj, valid, Z, P) if m_obj is not None else None
