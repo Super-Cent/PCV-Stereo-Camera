@@ -1,0 +1,6 @@
+besaran,manual_cm,program_cm,selisih_cm,error_persen,std_cm
+tinggi_orang,170.0,131.70,-38.30,22.53,22.03
+objek_sisi_panjang,23.5,43.58,+20.08,85.45,4.66
+objek_sisi_pendek,16.5,32.55,+16.05,97.27,6.19
+jarak_orang,300.0,207.96,-92.04,30.68,2.04
+jarak_objek,250.0,137.77,-112.23,44.89,0.00
