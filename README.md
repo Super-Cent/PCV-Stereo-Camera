@@ -98,7 +98,6 @@ Pengukuran berikut memakai `rekaman_640x480_test.avi`, yaitu salinan video lama 
 | Jarak objek | 250 cm | 112,90 cm | 3,44 cm | 33/42 | 54,84% |
 | Sisi panjang | 23,5 cm | 17,41 cm | 5,37 cm | 35/42 | 25,91% |
 | Sisi pendek | 16,5 cm | 7,71 cm | 4,36 cm | 41/42 | 53,27% |
-| Kedalaman objek | — | 17,97 cm | 4,94 cm | 36/42 | — |
 
 Pengaturan tuning uji: `num_disp=128`, `block=5`, `scale=0,59`, GrabCut aktif. Rekaman native `video/rekaman_demo_sendiri.avi` berukuran total 1280×480 (640×480 per kamera) dan dapat dipakai setelah kalibrasi sendiri yang valid jika posisi kamera tidak berubah. Jangan menyimpulkan akurasi final dari video uji yang dipotong/di-resize.
 
@@ -113,8 +112,6 @@ Video native terbaru berukuran total 1280×480 (640×480 per kamera). Hasil ini 
 | Jarak objek | 250 cm | 137,77 cm | 0,00 cm | 341/557 | 44,89% |
 | Sisi panjang objek | 23,5 cm | 43,58 cm | 4,66 cm | 494/557 | 85,45% |
 | Sisi pendek objek | 16,5 cm | 32,55 cm | 6,19 cm | 527/557 | 97,27% |
-| Tinggi orang dari bidang lantai | — | 135,84 cm | 24,22 cm | 540/577 | — |
-| Kedalaman objek | — | 31,79 cm | 1,30 cm | 476/557 | — |
 
 Angka ini berasal dari `hasil/ukur_demo_full_tuned/evaluasi.csv` dan `ringkasan.csv`. Hasil sisi objek dan jarak masih jauh dari nilai manual; jangan dipakai sebagai klaim akurasi.
 
