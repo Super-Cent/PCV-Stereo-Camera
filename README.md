@@ -51,7 +51,7 @@ python rectify_check.py --video video\rekaman_demo_sendiri.avi --kalibrasi hasil
 Output: `hasil/rektifikasi_sebelum.png`, `hasil/rektifikasi_sesudah.png` (garis horizontal melewati titik yang sama di kiri & kanan) dan statistik selisih baris |y_kiri − y_kanan| sebelum vs sesudah. Setelah rektifikasi harus ≲ 1 px. Juga ada `hasil/preview_rektifikasi_kalibrasi.png` dari `calibrate.py`.
 
 ### 4. Pengukuran
-Atur disparity dan ROI menggunakan `tune.py`. Tekan `O` untuk ROI orang, `B` untuk ROI objek, `F` untuk mengunci/mengikuti ROI, `G` untuk GrabCut, dan `S` untuk menyimpan pengaturan.
+Atur disparity dan ROI menggunakan `tune.py`. Tekan `O` untuk ROI orang, `B` untuk ROI objek, `F` untuk mengunci/mengikuti ROI, `G` untuk GrabCut, `V` untuk mengganti tampilan disparity (asli, padat berwarna, atau night vision), dan `S` untuk menyimpan pengaturan. Penghalusan dan pengisian lubang pada mode tampilan hanya visual; pengukuran tetap menggunakan disparity asli.
 
 ```powershell
 python tune.py --video video\rekaman_demo_sendiri.avi --kalibrasi hasil\kalibrasi_demo_valid.npz --pengaturan hasil\pengaturan_demo_sendiri.json
@@ -102,6 +102,22 @@ Pengukuran berikut memakai `rekaman_640x480_test.avi`, yaitu salinan video lama 
 
 Pengaturan tuning uji: `num_disp=128`, `block=5`, `scale=0,59`, GrabCut aktif. Rekaman native `video/rekaman_demo_sendiri.avi` berukuran total 1280×480 (640×480 per kamera) dan dapat dipakai setelah kalibrasi sendiri yang valid jika posisi kamera tidak berubah. Jangan menyimpulkan akurasi final dari video uji yang dipotong/di-resize.
 
+### Pengukuran terbaru: `rekaman_demo_full.avi`
+
+Video native terbaru berukuran total 1280×480 (640×480 per kamera). Hasil ini tersimpan di `hasil/ukur_demo_full_tuned/` dan memakai kalibrasi teman yang dijelaskan di atas. Dibandingkan dengan ukuran manual yang dimasukkan, hasilnya masih belum akurat dan **belum layak dianggap hasil final**.
+
+| Besaran | Manual | Program (median) | Std | Sampel valid | Error relatif |
+|---|---:|---:|---:|---:|---:|
+| Tinggi orang | 170 cm | 131,70 cm | 22,03 cm | 495/577 | 22,53% |
+| Jarak orang | 300 cm | 207,96 cm | 2,04 cm | 398/577 | 30,68% |
+| Jarak objek | 250 cm | 137,77 cm | 0,00 cm | 341/557 | 44,89% |
+| Sisi panjang objek | 23,5 cm | 43,58 cm | 4,66 cm | 494/557 | 85,45% |
+| Sisi pendek objek | 16,5 cm | 32,55 cm | 6,19 cm | 527/557 | 97,27% |
+| Tinggi orang dari bidang lantai | — | 135,84 cm | 24,22 cm | 540/577 | — |
+| Kedalaman objek | — | 31,79 cm | 1,30 cm | 476/557 | — |
+
+Angka ini berasal dari `hasil/ukur_demo_full_tuned/evaluasi.csv` dan `ringkasan.csv`. Hasil sisi objek dan jarak masih jauh dari nilai manual; jangan dipakai sebagai klaim akurasi.
+
 ## Cara kerja singkat (untuk laporan)
 
 1. **Kalibrasi tunggal** (`calibrateCamera`): matriks intrinsik `K` & distorsi `D` tiap kamera.
@@ -116,3 +132,5 @@ Pengaturan tuning uji: `num_disp=128`, `block=5`, `scale=0,59`, GrabCut aktif. R
    - Hasil akhir = **median** seluruh frame setelah membuang outlier (MAD).
 
 > Petakan sendiri `sisi_panjang / sisi_pendek / kedalaman` ke panjang/lebar/tinggi fisik objek Anda sesuai orientasi saat dipegang (mis. botol berdiri: sisi panjang = tinggi).
+- **Mask orang ikut lantai/dinding**: perkecil `--tol-orang`; **mask objek ikut tangan**: perkecil `--tol-objek` dan/atau pakai `--grabcut`.
+- **Lambat**: `--scale 0.5` dan/atau `--skip 2`.
